@@ -2,7 +2,7 @@
 import { daysUntil, startOfToday } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
-import { supabase } from '@/lib/supabase'
+import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
 
 interface Props {
   ingredient: Ingredient
@@ -35,6 +35,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
 }
 
 export default function IngredientCard({ ingredient, onEdit, onDeleted }: Props) {
+  const supabase = createSupabaseBrowser()
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const expiry = expiryStatus(ingredient.expiry_date)
