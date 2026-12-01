@@ -33,9 +33,6 @@ export default function AuthPage() {
     window.location.assign('/')
   }
 
-  const inputClass =
-    'w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900'
-
   return (
     <div className="flex min-h-[80vh] items-center justify-center">
       <Card className="w-full max-w-sm p-8">
