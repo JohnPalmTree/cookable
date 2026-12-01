@@ -1,4 +1,4 @@
-import { createSupabaseServer } from './supabaseServer'
+import { createSupabaseServer } from '@/lib/supabase/server'
 import { Ingredient } from '@/types'
 
 export async function getInventory(): Promise<Ingredient[]> {

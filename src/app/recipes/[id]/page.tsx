@@ -1,5 +1,5 @@
 import PrintButton from '@/components/recipes/PrintButton'
-import { createSupabaseServer } from '@/lib/supabaseServer'
+import { createSupabaseServer } from '@/lib/supabase/server'
 import { Recipe, RecipeIngredient } from '@/types'
 import { getInventory } from '@/lib/getInventory'
 import { matchIngredients, recipeAvailability } from '@/lib/domain/matchIngredients'

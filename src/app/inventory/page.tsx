@@ -1,4 +1,4 @@
-import { createSupabaseServer } from '@/lib/supabaseServer'
+import { createSupabaseServer } from '@/lib/supabase/server'
 import { Ingredient } from '@/types'
 import InventoryClient from '@/components/inventory/InventoryClient'
 

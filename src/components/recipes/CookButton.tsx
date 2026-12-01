@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { IngredientMatch } from '@/lib/domain/matchIngredients'
 
 interface Props {

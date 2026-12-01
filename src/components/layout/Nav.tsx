@@ -1,7 +1,7 @@
 'use client'
 import { Menu, X } from 'lucide-react'
 import Button from '@/components/ui/Button'
-import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { useState } from 'react'

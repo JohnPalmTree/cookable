@@ -2,7 +2,7 @@
 import { daysUntil, startOfToday } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
-import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 
 interface Props {
   ingredient: Ingredient
@@ -17,7 +17,11 @@ function expiryStatus(dateStr: string | null): { label: string; color: string } 
 
   if (diffDays < 0) return { label: 'Expired', color: 'bg-red-100 text-red-700' }
   if (diffDays === 0) return { label: 'Expires today', color: 'bg-orange-100 text-orange-700' }
-  if (diffDays <= 3) return { label: `${diffDays}d left`, color: 'bg-yellow-100 text-yellow-700' }
+  if (diffDays <= 3)
+    return {
+      label: `${diffDays}d left`,
+      color: 'bg-yellow-100 text-yellow-700',
+    }
   return { label: `${diffDays}d left`, color: 'bg-green-100 text-green-700' }
 }
 
