@@ -1,18 +1,10 @@
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { Ingredient } from '@/types'
+import { listIngredients } from '@/lib/db/ingredients'
 import InventoryClient from '@/components/inventory/InventoryClient'
 
 export default async function InventoryPage() {
   const supabase = await createSupabaseServer()
-  const { data, error } = await supabase
-    .from('ingredients')
-    .select('*')
-    .order('category')
-    .order('name')
+  const ingredients = await listIngredients(supabase)
 
-  if (error) {
-    return <p className="text-red-500">Failed to load inventory: {error.message}</p>
-  }
-
-  return <InventoryClient initialIngredients={data as Ingredient[]} />
+  return <InventoryClient initialIngredients={ingredients} />
 }
