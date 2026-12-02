@@ -1,20 +1,20 @@
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { Recipe, RecipeIngredient } from '@/types'
-import { getInventory } from '@/lib/getInventory'
+import { listIngredients } from '@/lib/db/ingredients'
+import { listAllRecipeIngredients, listRecipes } from '@/lib/db/recipes'
 import ShoppingClient from '@/components/shopping/ShoppingClient'
 
 export default async function ShoppingPage() {
   const supabase = await createSupabaseServer()
-  const [{ data: recipes }, { data: allRecipeIngredients }, inventory] = await Promise.all([
-    supabase.from('recipes').select('*').order('title'),
-    supabase.from('recipe_ingredients').select('*'),
-    getInventory(),
+  const [recipes, allRecipeIngredients, inventory] = await Promise.all([
+    listRecipes(supabase, 'title'),
+    listAllRecipeIngredients(supabase),
+    listIngredients(supabase),
   ])
 
   return (
     <ShoppingClient
-      recipes={(recipes ?? []) as Recipe[]}
-      allRecipeIngredients={(allRecipeIngredients ?? []) as RecipeIngredient[]}
+      recipes={recipes}
+      allRecipeIngredients={allRecipeIngredients}
       inventory={inventory}
     />
   )

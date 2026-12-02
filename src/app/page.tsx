@@ -1,17 +1,12 @@
 import { daysUntil, isPast, startOfToday } from '@/lib/domain/dates'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { Ingredient, Recipe } from '@/types'
+import { listIngredients } from '@/lib/db/ingredients'
+import { listRecipes } from '@/lib/db/recipes'
 import Link from 'next/link'
 
 export default async function Home() {
   const supabase = await createSupabaseServer()
-  const [{ data: ingredients }, { data: recipes }] = await Promise.all([
-    supabase.from('ingredients').select('*'),
-    supabase.from('recipes').select('*'),
-  ])
-
-  const ing = (ingredients ?? []) as Ingredient[]
-  const rec = (recipes ?? []) as Recipe[]
+  const [ing, rec] = await Promise.all([listIngredients(supabase), listRecipes(supabase)])
 
   const today = startOfToday()
 

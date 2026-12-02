@@ -25,6 +25,7 @@ describe('fuzzyMatch known bugs (fixed in Sprint 4)', () => {
 
 function fridgeItem(name: string, quantity: number, unit: string): Ingredient {
   return {
+    user_id: 'user-1',
     id: 'f1',
     name,
     quantity,

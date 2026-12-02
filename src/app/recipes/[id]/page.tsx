@@ -1,7 +1,7 @@
 import PrintButton from '@/components/recipes/PrintButton'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { Recipe, RecipeIngredient } from '@/types'
-import { getInventory } from '@/lib/getInventory'
+import { listIngredients } from '@/lib/db/ingredients'
+import { getRecipe, getRecipeIngredients } from '@/lib/db/recipes'
 import { matchIngredients, recipeAvailability } from '@/lib/domain/matchIngredients'
 import CookButton from '@/components/recipes/CookButton'
 import Link from 'next/link'
@@ -12,16 +12,13 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
 
   const supabase = await createSupabaseServer()
 
-  const [{ data: recipe, error }, { data: ingredients }, inventory] = await Promise.all([
-    supabase.from('recipes').select('*').eq('id', id).single(),
-    supabase.from('recipe_ingredients').select('*').eq('recipe_id', id).order('name'),
-    getInventory(),
+  const [r, ri, inventory] = await Promise.all([
+    getRecipe(supabase, id),
+    getRecipeIngredients(supabase, id),
+    listIngredients(supabase),
   ])
 
-  if (error || !recipe) notFound()
-
-  const r = recipe as Recipe
-  const ri = (ingredients ?? []) as RecipeIngredient[]
+  if (!r) notFound()
   const matches = matchIngredients(ri, inventory)
   const availability = recipeAvailability(matches)
   const totalTime = (r.prep_time_mins ?? 0) + (r.cook_time_mins ?? 0)

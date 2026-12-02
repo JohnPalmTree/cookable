@@ -3,6 +3,8 @@ import { daysUntil, startOfToday } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
+import { deleteIngredient } from '@/lib/db/ingredients'
+import { errorMessage } from '@/lib/db/types'
 
 interface Props {
   ingredient: Ingredient
@@ -46,13 +48,13 @@ export default function IngredientCard({ ingredient, onEdit, onDeleted }: Props)
 
   async function handleDelete() {
     setDeleting(true)
-    const { error } = await supabase.from('ingredients').delete().eq('id', ingredient.id)
-    if (error) {
-      alert(error.message)
+    try {
+      await deleteIngredient(supabase, ingredient.id)
+      onDeleted(ingredient.id)
+    } catch (e) {
+      alert(errorMessage(e))
       setDeleting(false)
-      return
     }
-    onDeleted(ingredient.id)
   }
 
   return (

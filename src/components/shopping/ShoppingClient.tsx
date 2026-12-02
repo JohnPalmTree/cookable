@@ -5,6 +5,9 @@ import { Ingredient, Recipe, RecipeIngredient } from '@/types'
 import { generateShoppingList } from '@/lib/domain/generateShoppingList'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { useRouter } from 'next/navigation'
+import { updateIngredient } from '@/lib/db/ingredients'
+import { addIngredient } from '@/lib/db/ingredients'
+import { errorMessage } from '@/lib/db/types'
 
 interface Props {
   recipes: Recipe[]
@@ -56,32 +59,33 @@ export default function ShoppingClient({ recipes, allRecipeIngredients, inventor
 
     const itemsToAdd = shoppingList.filter((i) => checkedItems.has(i.name) && i.toBuy > 0)
 
-    for (const item of itemsToAdd) {
-      // Check if ingredient already exists in inventory
-      const existing = inventory.find(
-        (fi) => fi.name.toLowerCase().trim() === item.name.toLowerCase().trim(),
-      )
-
-      if (existing) {
-        await supabase
-          .from('ingredients')
-          .update({ quantity: existing.quantity + item.toBuy })
-          .eq('id', existing.id)
-      } else {
-        await supabase.from('ingredients').insert({
-          name: item.name,
-          quantity: item.toBuy,
-          unit: item.unit,
-          category: 'other',
-        })
+    try {
+      for (const item of itemsToAdd) {
+        const existing = inventory.find(
+          (fi) => fi.name.toLowerCase().trim() === item.name.toLowerCase().trim(),
+        )
+        if (existing) {
+          await updateIngredient(supabase, existing.id, {
+            quantity: existing.quantity + item.toBuy,
+          })
+        } else {
+          await addIngredient(supabase, {
+            name: item.name,
+            quantity: item.toBuy,
+            unit: item.unit,
+            category: 'other',
+          })
+        }
       }
+      showToast(
+        `Added ${itemsToAdd.length} item${itemsToAdd.length !== 1 ? 's' : ''} to your inventory`,
+      )
+    } catch (e) {
+      showToast(errorMessage(e), 'error')
+    } finally {
+      setAdding(false)
+      router.refresh()
     }
-
-    setAdding(false)
-    router.refresh()
-    showToast(
-      `Added ${itemsToAdd.length} item${itemsToAdd.length !== 1 ? 's' : ''} to your inventory`,
-    )
   }
 
   // ── Stage: Select recipes ──────────────────────────────────────────

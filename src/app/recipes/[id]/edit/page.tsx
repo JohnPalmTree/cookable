@@ -1,22 +1,17 @@
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { Recipe, RecipeIngredient } from '@/types'
+import { getRecipe, getRecipeIngredients } from '@/lib/db/recipes'
 import RecipeForm from '@/components/recipes/RecipeForm'
 import { notFound } from 'next/navigation'
 
 export default async function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createSupabaseServer()
-  const [{ data: recipe, error }, { data: ingredients }] = await Promise.all([
-    supabase.from('recipes').select('*').eq('id', id).single(),
-    supabase.from('recipe_ingredients').select('*').eq('recipe_id', id).order('name'),
+  const [recipe, ingredients] = await Promise.all([
+    getRecipe(supabase, id),
+    getRecipeIngredients(supabase, id),
   ])
 
-  if (error || !recipe) notFound()
+  if (!recipe) notFound()
 
-  return (
-    <RecipeForm
-      recipe={recipe as Recipe}
-      existingIngredients={(ingredients ?? []) as RecipeIngredient[]}
-    />
-  )
+  return <RecipeForm recipe={recipe} existingIngredients={ingredients} />
 }
