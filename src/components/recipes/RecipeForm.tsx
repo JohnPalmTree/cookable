@@ -121,13 +121,11 @@ export default function RecipeForm({ recipe, existingIngredients = [] }: Props) 
       user_id: user.id,
     }
 
-    let recipeId = recipe?.id
+    let recipeId: string
 
-    if (isEditing) {
-      const { error: err } = await supabase
-        .from('recipes')
-        .update(recipePayload)
-        .eq('id', recipeId!)
+    if (recipe) {
+      recipeId = recipe.id
+      const { error: err } = await supabase.from('recipes').update(recipePayload).eq('id', recipeId)
       if (err) {
         setError(err.message)
         setSaving(false)
@@ -151,7 +149,7 @@ export default function RecipeForm({ recipe, existingIngredients = [] }: Props) 
     const { error: delErr } = await supabase
       .from('recipe_ingredients')
       .delete()
-      .eq('recipe_id', recipeId!)
+      .eq('recipe_id', recipeId)
 
     if (delErr) {
       setError(delErr.message)

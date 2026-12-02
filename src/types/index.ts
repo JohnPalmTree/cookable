@@ -1,45 +1,6 @@
-export type IngredientCategory =
-  | 'produce'
-  | 'dairy'
-  | 'meat'
-  | 'seafood'
-  | 'grains'
-  | 'canned'
-  | 'frozen'
-  | 'condiments'
-  | 'spices'
-  | 'other'
+import type { Enums, Tables } from './database.types'
 
-export interface Ingredient {
-  id: string
-  name: string
-  quantity: number
-  unit: string
-  category: IngredientCategory
-  expiry_date: string | null
-  notes: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface Recipe {
-  id: string
-  title: string
-  description: string | null
-  servings: number
-  prep_time_mins: number | null
-  cook_time_mins: number | null
-  tags: string[]
-  steps: string[]
-  image_url: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface RecipeIngredient {
-  id: string
-  recipe_id: string
-  name: string
-  quantity: number
-  unit: string
-}
+export type IngredientCategory = Enums<'ingredient_category'>
+export type Ingredient = Tables<'ingredients'>
+export type Recipe = Tables<'recipes'>
+export type RecipeIngredient = Tables<'recipe_ingredients'>
