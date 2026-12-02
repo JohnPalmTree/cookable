@@ -2,6 +2,9 @@
 import { useState } from 'react'
 import { Ingredient, IngredientCategory } from '@/types'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
+import { addIngredient } from '@/lib/db/ingredients'
+import { updateIngredient } from '@/lib/db/ingredients'
+import { errorMessage } from '@/lib/db/types'
 
 const CATEGORIES: IngredientCategory[] = [
   'produce',
@@ -82,24 +85,16 @@ export default function IngredientForm({ ingredient, onSaved, onClose }: Props) 
       user_id: user.id,
     }
 
-    let data, err
-    if (ingredient) {
-      ;({ data, error: err } = await supabase
-        .from('ingredients')
-        .update(payload)
-        .eq('id', ingredient.id)
-        .select()
-        .single())
-    } else {
-      ;({ data, error: err } = await supabase.from('ingredients').insert(payload).select().single())
+    try {
+      const saved = ingredient
+        ? await updateIngredient(supabase, ingredient.id, payload)
+        : await addIngredient(supabase, payload)
+      onSaved(saved)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setSaving(false)
     }
-
-    setSaving(false)
-    if (err) {
-      setError(err.message)
-      return
-    }
-    onSaved(data as Ingredient)
   }
 
   return (

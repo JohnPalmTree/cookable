@@ -9,3 +9,7 @@ export class DbError extends Error {
     this.name = 'DbError'
   }
 }
+
+export function errorMessage(e: unknown) {
+  return e instanceof Error ? e.message : 'Something went wrong'
+}

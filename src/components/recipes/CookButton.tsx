@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { IngredientMatch } from '@/lib/domain/matchIngredients'
+import { updateIngredient } from '@/lib/db/ingredients'
+import { errorMessage } from '@/lib/db/types'
 
 interface Props {
   recipeId: string
@@ -26,12 +28,16 @@ export default function CookButton({ matches }: Props) {
         quantity: Math.max(0, m.fridgeIngredient!.quantity - m.recipeIngredient.quantity),
       }))
 
-    for (const update of updates) {
-      await supabase.from('ingredients').update({ quantity: update.quantity }).eq('id', update.id)
+    try {
+      for (const update of updates) {
+        await updateIngredient(supabase, update.id, { quantity: update.quantity })
+      }
+    } catch (e) {
+      alert(errorMessage(e))
+    } finally {
+      setCooking(false)
+      router.refresh()
     }
-
-    setCooking(false)
-    router.refresh()
   }
 
   return (

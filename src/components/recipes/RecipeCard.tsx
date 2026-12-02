@@ -3,6 +3,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Recipe } from '@/types'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
+import { deleteRecipe } from '@/lib/db/recipes'
+import { errorMessage } from '@/lib/db/types'
 
 interface Props {
   recipe: Recipe
@@ -25,13 +27,13 @@ export default function RecipeCard({ recipe, availability, onDeleted }: Props) {
 
   async function handleDelete() {
     setDeleting(true)
-    const { error } = await supabase.from('recipes').delete().eq('id', recipe.id)
-    if (error) {
-      alert(error.message)
+    try {
+      await deleteRecipe(supabase, recipe.id)
+      onDeleted(recipe.id)
+    } catch (e) {
+      alert(errorMessage(e))
       setDeleting(false)
-      return
     }
-    onDeleted(recipe.id)
   }
 
   return (

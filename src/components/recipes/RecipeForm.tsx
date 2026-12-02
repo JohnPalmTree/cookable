@@ -3,6 +3,10 @@ import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Recipe, RecipeIngredient } from '@/types'
+import { createRecipe } from '@/lib/db/recipes'
+import { updateRecipe } from '@/lib/db/recipes'
+import { replaceRecipeIngredients } from '@/lib/db/recipes'
+import { errorMessage } from '@/lib/db/types'
 
 interface IngredientRow {
   id?: string
@@ -121,60 +125,28 @@ export default function RecipeForm({ recipe, existingIngredients = [] }: Props) 
       user_id: user.id,
     }
 
-    let recipeId: string
-
-    if (recipe) {
-      recipeId = recipe.id
-      const { error: err } = await supabase.from('recipes').update(recipePayload).eq('id', recipeId)
-      if (err) {
-        setError(err.message)
-        setSaving(false)
-        return
+    try {
+      let recipeId: string
+      if (recipe) {
+        recipeId = recipe.id
+        await updateRecipe(supabase, recipeId, recipePayload)
+      } else {
+        recipeId = (await createRecipe(supabase, recipePayload)).id
       }
-    } else {
-      const { data, error: err } = await supabase
-        .from('recipes')
-        .insert(recipePayload)
-        .select()
-        .single()
-      if (err) {
-        setError(err.message)
-        setSaving(false)
-        return
-      }
-      recipeId = data.id
-    }
 
-    // Replace recipe_ingredients: delete old, insert new
-    const { error: delErr } = await supabase
-      .from('recipe_ingredients')
-      .delete()
-      .eq('recipe_id', recipeId)
-
-    if (delErr) {
-      setError(delErr.message)
-      setSaving(false)
-      return
-    }
-
-    const validIngredients = ingredients.filter((i) => i.name.trim())
-    if (validIngredients.length > 0) {
-      const { error: ingErr } = await supabase.from('recipe_ingredients').insert(
-        validIngredients.map((i) => ({
-          recipe_id: recipeId,
-          name: i.name.trim(),
-          quantity: Number(i.quantity),
-          unit: i.unit,
-        })),
+      await replaceRecipeIngredients(
+        supabase,
+        recipeId,
+        ingredients
+          .filter((i) => i.name.trim())
+          .map((i) => ({ name: i.name.trim(), quantity: Number(i.quantity), unit: i.unit })),
       )
-      if (ingErr) {
-        setError(ingErr.message)
-        setSaving(false)
-        return
-      }
-    }
 
-    router.push(`/recipes/${recipeId}`)
+      router.push(`/recipes/${recipeId}`)
+    } catch (e) {
+      setError(errorMessage(e))
+      setSaving(false)
+    }
   }
 
   const inputClass =
