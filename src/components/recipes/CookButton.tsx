@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { IngredientMatch } from '@/lib/domain/matchIngredients'
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 }
 
 export default function CookButton({ matches }: Props) {
+  const supabase = createSupabaseBrowser()
   const [cooking, setCooking] = useState(false)
   const router = useRouter()
 

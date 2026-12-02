@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Recipe } from '@/types'
-import { supabase } from '@/lib/supabase'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 
 interface Props {
   recipe: Recipe
@@ -17,6 +17,7 @@ const AVAILABILITY = {
 }
 
 export default function RecipeCard({ recipe, availability, onDeleted }: Props) {
+  const supabase = createSupabaseBrowser()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const totalTime = (recipe.prep_time_mins ?? 0) + (recipe.cook_time_mins ?? 0)

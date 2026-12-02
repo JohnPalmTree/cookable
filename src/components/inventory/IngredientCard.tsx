@@ -2,7 +2,7 @@
 import { daysUntil, startOfToday } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
-import { supabase } from '@/lib/supabase'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 
 interface Props {
   ingredient: Ingredient
@@ -17,7 +17,11 @@ function expiryStatus(dateStr: string | null): { label: string; color: string } 
 
   if (diffDays < 0) return { label: 'Expired', color: 'bg-red-100 text-red-700' }
   if (diffDays === 0) return { label: 'Expires today', color: 'bg-orange-100 text-orange-700' }
-  if (diffDays <= 3) return { label: `${diffDays}d left`, color: 'bg-yellow-100 text-yellow-700' }
+  if (diffDays <= 3)
+    return {
+      label: `${diffDays}d left`,
+      color: 'bg-yellow-100 text-yellow-700',
+    }
   return { label: `${diffDays}d left`, color: 'bg-green-100 text-green-700' }
 }
 
@@ -35,6 +39,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
 }
 
 export default function IngredientCard({ ingredient, onEdit, onDeleted }: Props) {
+  const supabase = createSupabaseBrowser()
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const expiry = expiryStatus(ingredient.expiry_date)

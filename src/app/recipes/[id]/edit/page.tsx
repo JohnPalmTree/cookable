@@ -1,4 +1,4 @@
-import { createSupabaseServer } from '@/lib/supabaseServer'
+import { createSupabaseServer } from '@/lib/supabase/server'
 import { Recipe, RecipeIngredient } from '@/types'
 import RecipeForm from '@/components/recipes/RecipeForm'
 import { notFound } from 'next/navigation'

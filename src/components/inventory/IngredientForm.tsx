@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Ingredient, IngredientCategory } from '@/types'
-import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 
 const CATEGORIES: IngredientCategory[] = [
   'produce',

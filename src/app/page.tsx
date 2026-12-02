@@ -1,5 +1,5 @@
 import { daysUntil, isPast, startOfToday } from '@/lib/domain/dates'
-import { createSupabaseServer } from '@/lib/supabaseServer'
+import { createSupabaseServer } from '@/lib/supabase/server'
 import { Ingredient, Recipe } from '@/types'
 import Link from 'next/link'
 
@@ -108,7 +108,12 @@ export default async function Home() {
               label: 'Browse recipes',
               sub: 'See what you can cook',
             },
-            { href: '/shopping', emoji: '🛒', label: 'Shopping list', sub: 'Plan your next shop' },
+            {
+              href: '/shopping',
+              emoji: '🛒',
+              label: 'Shopping list',
+              sub: 'Plan your next shop',
+            },
           ].map((link) => (
             <Link
               key={link.href}

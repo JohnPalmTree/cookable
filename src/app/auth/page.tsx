@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { createSupabaseBrowser } from '@/lib/supabaseBrowser'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
@@ -32,9 +32,6 @@ export default function AuthPage() {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/')
   }
-
-  const inputClass =
-    'w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900'
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center">

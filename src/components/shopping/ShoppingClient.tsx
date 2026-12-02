@@ -3,7 +3,7 @@ import { showToast } from '@/components/ui/Toast'
 import { useState } from 'react'
 import { Ingredient, Recipe, RecipeIngredient } from '@/types'
 import { generateShoppingList } from '@/lib/domain/generateShoppingList'
-import { supabase } from '@/lib/supabase'
+import { createSupabaseBrowser } from '@/lib/supabase/browser'
 import { useRouter } from 'next/navigation'
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
 type Stage = 'select' | 'list'
 
 export default function ShoppingClient({ recipes, allRecipeIngredients, inventory }: Props) {
+  const supabase = createSupabaseBrowser()
   const [stage, setStage] = useState<Stage>('select')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())
@@ -131,7 +132,8 @@ export default function ShoppingClient({ recipes, allRecipeIngredients, inventor
                     </p>
                   )}
                   <p className={`text-xs mt-2 ${selected ? 'text-gray-300' : 'text-gray-400'}`}>
-                    👤 {recipe.servings} serving{recipe.servings !== 1 ? 's' : ''}
+                    👤 {recipe.servings} serving
+                    {recipe.servings !== 1 ? 's' : ''}
                   </p>
                 </button>
               )
