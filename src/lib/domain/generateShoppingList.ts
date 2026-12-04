@@ -1,4 +1,5 @@
 import { Ingredient, RecipeIngredient } from '@/types'
+import { ingredientsMatch, sameIngredient } from './matchIngredients'
 
 export interface ShoppingItem {
   name: string
@@ -7,11 +8,6 @@ export interface ShoppingItem {
   haveQuantity: number
   toBuy: number
   recipeNames: string[]
-}
-
-function fuzzyMatch(a: string, b: string): boolean {
-  const n = (s: string) => s.toLowerCase().trim()
-  return n(a).includes(n(b)) || n(b).includes(n(a))
 }
 
 export function generateShoppingList(
@@ -27,7 +23,7 @@ export function generateShoppingList(
   const merged: Map<string, ShoppingItem> = new Map()
 
   for (const ri of needed) {
-    const key = [...merged.keys()].find((k) => fuzzyMatch(k, ri.name))
+    const key = [...merged.keys()].find((k) => sameIngredient(k, ri.name))
     const recipeName = recipeNames[ri.recipe_id] ?? 'Unknown'
 
     if (key) {
@@ -38,7 +34,7 @@ export function generateShoppingList(
         existing.recipeNames.push(recipeName)
       }
     } else {
-      const fridgeMatch = inventory.find((fi) => fuzzyMatch(fi.name, ri.name))
+      const fridgeMatch = inventory.find((fi) => ingredientsMatch(ri.name, fi.name))
       const haveQuantity = fridgeMatch?.quantity ?? 0
       merged.set(ri.name, {
         name: ri.name,

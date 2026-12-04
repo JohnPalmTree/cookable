@@ -47,6 +47,10 @@ export function matchIngredients(
   })
 }
 
+export function sameIngredient(a: string, b: string): boolean {
+  return ingredientsMatch(a, b) && ingredientsMatch(b, a)
+}
+
 export function recipeAvailability(matches: IngredientMatch[]): 'full' | 'partial' | 'none' {
   if (matches.length === 0) return 'full'
   const missing = matches.filter((m) => m.status === 'missing').length
