@@ -1,25 +1,25 @@
 import { describe, it, expect } from 'vitest'
-import { fuzzyMatch } from '@/lib/domain/matchIngredients'
+import { ingredientsMatch } from '@/lib/domain/matchIngredients'
 import { matchIngredients } from '@/lib/domain/matchIngredients'
 import type { Ingredient, RecipeIngredient } from '@/types'
 
-describe('fuzzyMatch', () => {
+describe('ingredientsMatch', () => {
   it('matches identical names', () => {
-    expect(fuzzyMatch('egg', 'egg')).toBe(true)
+    expect(ingredientsMatch('egg', 'egg')).toBe(true)
   })
 
   it('ignores case', () => {
-    expect(fuzzyMatch('Egg', 'egg')).toBe(true)
+    expect(ingredientsMatch('Egg', 'egg')).toBe(true)
   })
 })
 
-describe('fuzzyMatch known bugs (fixed in Sprint 4)', () => {
-  it.fails('does not match egg with eggplant (#6)', () => {
-    expect(fuzzyMatch('egg', 'eggplant')).toBe(false)
+describe('ingredientsMatch whole words (#6)', () => {
+  it('does not match egg with eggplant (#6)', () => {
+    expect(ingredientsMatch('egg', 'eggplant')).toBe(false)
   })
 
-  it.fails('does not match salt with unsalted butter (#6)', () => {
-    expect(fuzzyMatch('salt', 'unsalted butter')).toBe(false)
+  it('does not match salt with unsalted butter (#6)', () => {
+    expect(ingredientsMatch('salt', 'unsalted butter')).toBe(false)
   })
 })
 
