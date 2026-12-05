@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
+import { parseTimeZone, DEFAULT_TIME_ZONE } from '@/lib/domain/dates'
 
 const today = '2026-11-20'
 
@@ -48,5 +49,19 @@ describe('expiryStatus (#7)', () => {
 
   it('has no status without a date', () => {
     expect(expiryStatus(null, today)).toBe('none')
+  })
+})
+
+describe('parseTimeZone', () => {
+  it('keeps a real time zone', () => {
+    expect(parseTimeZone('Asia/Tokyo')).toBe('Asia/Tokyo')
+  })
+
+  it('falls back for a made-up zone', () => {
+    expect(parseTimeZone('Mars/Olympus')).toBe(DEFAULT_TIME_ZONE)
+  })
+
+  it('falls back when there is no cookie', () => {
+    expect(parseTimeZone(undefined)).toBe(DEFAULT_TIME_ZONE)
   })
 })

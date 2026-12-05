@@ -1,14 +1,15 @@
-import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
+import { daysUntil, expiryStatus } from '@/lib/domain/dates'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { listIngredients } from '@/lib/db/ingredients'
 import { listRecipes } from '@/lib/db/recipes'
+import { getToday } from '@/lib/today'
 import Link from 'next/link'
 
 export default async function Home() {
   const supabase = await createSupabaseServer()
   const [ing, rec] = await Promise.all([listIngredients(supabase), listRecipes(supabase)])
 
-  const today = todayIn('America/New_York')
+  const today = await getToday()
 
   const expiringSoon = ing.filter((i) => {
     const status = expiryStatus(i.expiry_date, today)

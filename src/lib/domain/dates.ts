@@ -1,5 +1,8 @@
 const DAY = 86_400_000
 
+export const TIME_ZONE_COOKIE = 'tz'
+export const DEFAULT_TIME_ZONE = 'America/New_York'
+
 // '2026-11-20' -> a whole-day count. Using Date.UTC on the parts means
 // time zones and daylight saving can never shift the answer.
 function dayNumber(date: string): number {
@@ -30,4 +33,14 @@ export function expiryStatus(date: string | null, today: string, soonDays = 3): 
   if (days === 0) return 'today'
   if (days <= soonDays) return 'soon'
   return 'ok'
+}
+
+export function parseTimeZone(value: string | null | undefined): string {
+  if (!value) return DEFAULT_TIME_ZONE
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value })
+    return value
+  } catch {
+    return DEFAULT_TIME_ZONE
+  }
 }

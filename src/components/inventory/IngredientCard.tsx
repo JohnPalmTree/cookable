@@ -1,5 +1,5 @@
 'use client'
-import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
+import { daysUntil, expiryStatus } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
@@ -8,13 +8,16 @@ import { errorMessage } from '@/lib/db/types'
 
 interface Props {
   ingredient: Ingredient
+  today: string
   onEdit: (i: Ingredient) => void
   onDeleted: (id: string) => void
 }
 
-function expiryBadge(dateStr: string | null): { label: string; color: string } | null {
+function expiryBadge(
+  dateStr: string | null,
+  today: string,
+): { label: string; color: string } | null {
   if (!dateStr) return null
-  const today = todayIn('America/New_York')
   const days = daysUntil(dateStr, today)
 
   switch (expiryStatus(dateStr, today)) {
@@ -42,11 +45,11 @@ const CATEGORY_EMOJI: Record<string, string> = {
   other: '📦',
 }
 
-export default function IngredientCard({ ingredient, onEdit, onDeleted }: Props) {
+export default function IngredientCard({ ingredient, today, onEdit, onDeleted }: Props) {
   const supabase = createSupabaseBrowser()
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const expiry = expiryBadge(ingredient.expiry_date)
+  const expiry = expiryBadge(ingredient.expiry_date, today)
 
   async function handleDelete() {
     setDeleting(true)

@@ -20,9 +20,10 @@ const CATEGORIES = [
 
 interface Props {
   initialIngredients: Ingredient[]
+  today: string
 }
 
-export default function InventoryClient({ initialIngredients }: Props) {
+export default function InventoryClient({ initialIngredients, today }: Props) {
   const [ingredients, setIngredients] = useState<Ingredient[]>(initialIngredients)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
@@ -125,6 +126,7 @@ export default function InventoryClient({ initialIngredients }: Props) {
             <IngredientCard
               key={ingredient.id}
               ingredient={ingredient}
+              today={today}
               onEdit={handleEdit}
               onDeleted={handleDeleted}
             />

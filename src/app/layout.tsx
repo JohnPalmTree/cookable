@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { DM_Sans, Fraunces, Lora, Playfair_Display } from 'next/font/google'
 import './globals.css'
+import { TIME_ZONE_COOKIE } from '@/lib/domain/dates'
+import TimeZoneCookie from '@/components/layout/TimeZoneCookie'
 import Nav from '@/components/layout/Nav'
 import Toast from '@/components/ui/Toast'
 import { cookies } from 'next/headers'
@@ -35,7 +37,9 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value)
+  const cookieStore = await cookies()
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value)
+  const timeZone = cookieStore.get(TIME_ZONE_COOKIE)?.value
 
   return (
     <html lang="en" className={fontVariables} data-theme={theme}>
@@ -43,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Nav theme={theme} />
         <main className="max-w-5xl mx-auto px-4 py-8">{children}</main>
         <Toast />
+        <TimeZoneCookie current={timeZone} />
       </body>
     </html>
   )
