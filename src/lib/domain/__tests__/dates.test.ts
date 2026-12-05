@@ -1,32 +1,52 @@
 import { describe, it, expect } from 'vitest'
-import { daysUntil, isPast, startOfToday } from '@/lib/domain/dates'
+import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
 
-// format for Date(...) is YEAR, MONTH, DAY, HOUR, MINUTE.
-const today = startOfToday(new Date(2026, 10, 20, 21, 0))
+const today = '2026-11-20'
 
-describe('dates', () => {
-  it('startOfToday returns local midnight', () => {
-    expect(today.getHours()).toBe(0)
-    expect(today.getDate()).toBe(20)
+describe('todayIn', () => {
+  it('gives the date in the requested time zone', () => {
+    const nineAtNightInNewYork = new Date('2026-11-21T02:00:00Z')
+    expect(todayIn('America/New_York', nineAtNightInNewYork)).toBe('2026-11-20')
+    expect(todayIn('UTC', nineAtNightInNewYork)).toBe('2026-11-21')
   })
+})
 
-  it('counts tomorrow as 1 day away', () => {
+describe('daysUntil', () => {
+  it('counts tomorrow as 1', () => {
     expect(daysUntil('2026-11-21', today)).toBe(1)
   })
 
   it('counts yesterday as -1', () => {
     expect(daysUntil('2026-11-19', today)).toBe(-1)
   })
-})
 
-describe('dates known bugs (fixed in Sprint 4)', () => {
-  it.fails('does not treat an item expiring today as past (#7)', () => {
-    expect(isPast('2026-11-20', today)).toBe(false)
+  it('counts across a month end', () => {
+    expect(daysUntil('2026-12-01', '2026-11-30')).toBe(1)
   })
 
-  it.fails('never counts an item as both expired and expiring soon (#7)', () => {
-    const d = '2026-11-20'
-    const expiringSoon = daysUntil(d, today) >= 0 && daysUntil(d, today) <= 3
-    expect(isPast(d, today) && expiringSoon).toBe(false)
+  it('is not thrown off by the end of daylight saving', () => {
+    expect(daysUntil('2026-11-02', '2026-11-01')).toBe(1)
+  })
+})
+
+describe('expiryStatus (#7)', () => {
+  it('treats an item expiring today as today, not expired', () => {
+    expect(expiryStatus('2026-11-20', today)).toBe('today')
+  })
+
+  it('treats yesterday as expired', () => {
+    expect(expiryStatus('2026-11-19', today)).toBe('expired')
+  })
+
+  it('treats up to 3 days out as soon', () => {
+    expect(expiryStatus('2026-11-23', today)).toBe('soon')
+  })
+
+  it('treats 4 or more days out as ok', () => {
+    expect(expiryStatus('2026-11-24', today)).toBe('ok')
+  })
+
+  it('has no status without a date', () => {
+    expect(expiryStatus(null, today)).toBe('none')
   })
 })

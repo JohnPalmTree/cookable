@@ -1,4 +1,4 @@
-import { daysUntil, isPast, startOfToday } from '@/lib/domain/dates'
+import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { listIngredients } from '@/lib/db/ingredients'
 import { listRecipes } from '@/lib/db/recipes'
@@ -8,20 +8,14 @@ export default async function Home() {
   const supabase = await createSupabaseServer()
   const [ing, rec] = await Promise.all([listIngredients(supabase), listRecipes(supabase)])
 
-  const today = startOfToday()
+  const today = todayIn('America/New_York')
 
   const expiringSoon = ing.filter((i) => {
-    if (!i.expiry_date) return false
-    const diff = daysUntil(i.expiry_date, today)
-
-    return diff >= 0 && diff <= 3
+    const status = expiryStatus(i.expiry_date, today)
+    return status === 'today' || status === 'soon'
   })
 
-  const expired = ing.filter((i) => {
-    if (!i.expiry_date) return false
-    return isPast(i.expiry_date, today)
-  })
-
+  const expired = ing.filter((i) => expiryStatus(i.expiry_date, today) === 'expired')
   return (
     <div className="max-w-3xl mx-auto">
       <h1 className="text-3xl font-semibold text-gray-900 mb-1">Good to see you 👋</h1>

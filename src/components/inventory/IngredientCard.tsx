@@ -1,5 +1,5 @@
 'use client'
-import { daysUntil, startOfToday } from '@/lib/domain/dates'
+import { daysUntil, expiryStatus, todayIn } from '@/lib/domain/dates'
 import { useState } from 'react'
 import { Ingredient } from '@/types'
 import { createSupabaseBrowser } from '@/lib/supabase/browser'
@@ -12,19 +12,21 @@ interface Props {
   onDeleted: (id: string) => void
 }
 
-function expiryStatus(dateStr: string | null): { label: string; color: string } | null {
+function expiryBadge(dateStr: string | null): { label: string; color: string } | null {
   if (!dateStr) return null
-  const today = startOfToday()
-  const diffDays = daysUntil(dateStr, today)
+  const today = todayIn('America/New_York')
+  const days = daysUntil(dateStr, today)
 
-  if (diffDays < 0) return { label: 'Expired', color: 'bg-red-100 text-red-700' }
-  if (diffDays === 0) return { label: 'Expires today', color: 'bg-orange-100 text-orange-700' }
-  if (diffDays <= 3)
-    return {
-      label: `${diffDays}d left`,
-      color: 'bg-yellow-100 text-yellow-700',
-    }
-  return { label: `${diffDays}d left`, color: 'bg-green-100 text-green-700' }
+  switch (expiryStatus(dateStr, today)) {
+    case 'expired':
+      return { label: 'Expired', color: 'bg-red-100 text-red-700' }
+    case 'today':
+      return { label: 'Expires today', color: 'bg-orange-100 text-orange-700' }
+    case 'soon':
+      return { label: `${days}d left`, color: 'bg-yellow-100 text-yellow-700' }
+    default:
+      return { label: `${days}d left`, color: 'bg-green-100 text-green-700' }
+  }
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {
@@ -44,7 +46,7 @@ export default function IngredientCard({ ingredient, onEdit, onDeleted }: Props)
   const supabase = createSupabaseBrowser()
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const expiry = expiryStatus(ingredient.expiry_date)
+  const expiry = expiryBadge(ingredient.expiry_date)
 
   async function handleDelete() {
     setDeleting(true)

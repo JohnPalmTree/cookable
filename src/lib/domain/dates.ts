@@ -1,22 +1,33 @@
-const MS_PER_DAY = 1000 * 60 * 60 * 24
+const DAY = 86_400_000
 
-// Midnight at the start of `now`'s day, in local time.
-export function startOfToday(now: Date = new Date()): Date {
-  const d = new Date(now)
-  d.setHours(0, 0, 0, 0)
-  return d
+// '2026-11-20' -> a whole-day count. Using Date.UTC on the parts means
+// time zones and daylight saving can never shift the answer.
+function dayNumber(date: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  return Date.UTC(y, m - 1, d) / DAY
 }
 
-/*
- - whole days from `today` until the expiry date, rounded up.
- - copied as-is. known bug (Sprint 4): new Date('YYYY-MM-DD') is read as midnight UTC, not local midnight.
- */
-
-export function daysUntil(dateStr: string, today: Date): number {
-  return Math.ceil((new Date(dateStr).getTime() - today.getTime()) / MS_PER_DAY)
+// Today's date as 'YYYY-MM-DD' in the given time zone.
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
 }
 
-/** True if the expiry moment is before `today`. Same UTC bug as above. */
-export function isPast(dateStr: string, today: Date): boolean {
-  return new Date(dateStr) < today
+export function daysUntil(date: string, today: string): number {
+  return dayNumber(date) - dayNumber(today)
+}
+
+export type ExpiryStatus = 'none' | 'expired' | 'today' | 'soon' | 'ok'
+
+export function expiryStatus(date: string | null, today: string, soonDays = 3): ExpiryStatus {
+  if (!date) return 'none'
+  const days = daysUntil(date, today)
+  if (days < 0) return 'expired'
+  if (days === 0) return 'today'
+  if (days <= soonDays) return 'soon'
+  return 'ok'
 }
